@@ -29,8 +29,8 @@ Factory key:
 NEBIUS_API_KEY=your-nebius-key
 # Optional overrides (defaults shown):
 # NEBIUS_BASE_URL=https://api.tokenfactory.nebius.com/v1/
-# AGENT_MODEL=google/gemma-3-27b-it
-# ROUTER_MODEL=google/gemma-2-2b-it
+# AGENT_MODEL=openai/gpt-oss-120b
+# ROUTER_MODEL=google/gemma-3-27b-it
 ```
 
 The first run will fetch the Bitext dataset from Hugging Face and cache
@@ -147,8 +147,8 @@ that targets the Nebius Token Factory OpenAI-compatible endpoint
 
 | Role | Model (Nebius Token Factory) | Catalog price | Speed | Why this model |
 |------|------------------------------|---------------|-------|----------------|
-| **Main agent** (ReAct loop, tool calling) | `google/gemma-3-27b-it` | $0.10 / $0.30 per 1M | 20 Tok/s | Google’s mid-size model optimised for high-quality instruction following, coding, and multilingual use. At $0.10 in / $0.30 out per 1M tokens it sits in the cheapest tier of capable tool-use models on the Nebius catalog, while its 27B parameters give it materially stronger function-calling and multi-step reasoning than the small 2B/8B options — important because every agent turn issues structured calls into the Bitext tools. Pure “thinking” models (e.g. DeepSeek-R1, `*-Thinking` variants) were avoided because their `<think>` blocks can break LangGraph’s tool-call parsing. |
-| **Router, summariser, profile-updater** | `google/gemma-2-2b-it` | $0.02 / $0.06 per 1M | 80 Tok/s | These roles only need to emit a tiny JSON object (router) or a short paragraph (summariser/profile). Gemma-2-2b-it is **tied for cheapest** on the catalog (same price as Llama-3.1-8B-Instruct) but runs at **80 Tok/s vs 30 Tok/s** — a ~2.7x latency win on the hot path that runs *before every user turn*, for free. Its instruction-following is strong enough for one-shot classification, which is all the router needs. |
+| **Main agent** (ReAct loop, tool calling) | `openai/gpt-oss-120b` | $0.15 / $0.60 per 1M | 40 Tok/s | Open-weight **agentic** model with configurable reasoning, full CoT visibility, strong tool use, and fine-tuning support. It is the best price-for-tool-calling option on the Nebius catalog: ~2x faster than `Llama-3.3-70B-Instruct` (25 Tok/s) for only ~$0.02 more per 1M input tokens, and its tool-use reliability is materially higher — which matters because every agent turn issues function calls into the Bitext tools. Pure “thinking” models (e.g. DeepSeek-R1, `*-Thinking` variants) were avoided because their `<think>` blocks can break LangGraph’s tool-call parsing. |
+| **Router, summariser, profile-updater** | `google/gemma-3-27b-it` | $0.10 / $0.30 per 1M | 20 Tok/s | Google’s mid-size model optimised for high-quality instruction following, coding, and multilingual performance. The previous pick (`gemma-2-2b-it`) was retired from the Nebius catalog, so we moved up to the next Gemma generation. At $0.10 in / $0.30 out per 1M tokens it is still in the cheap tier, and its stronger instruction-following gives more reliable one-shot JSON for the router and tighter profile / summary outputs — worth the speed trade-off given how short these prompts are. |
 
 Both can be overridden via the `AGENT_MODEL` / `ROUTER_MODEL`
 environment variables, and the endpoint via `NEBIUS_BASE_URL`.
