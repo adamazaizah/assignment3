@@ -33,7 +33,7 @@ class Settings:
     # Llama-3.1-8B but ~2.7x faster: 80 Tok/s vs 30 Tok/s) and is more than
     # enough for one-shot JSON classification and short prose distillation.
     router_model: str = os.getenv(
-        "ROUTER_MODEL", "google/gemma-2-2b-it"
+        "ROUTER_MODEL", "google/gemma-3-27b-it"
     )
 
     data_dir: Path = Path(__file__).resolve().parent.parent / "data"
